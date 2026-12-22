@@ -1,0 +1,26 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: web/package-lock.json }
+      - name: Backend lint and tests
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt pytest ruff
+          ruff check . ../evals --line-length 120
+          python -m pytest -q
+      - name: Web types, tests (against a live backend) and build
+        run: |
+          (cd backend && python -m app.seed && (uvicorn app.main:app --port 8765 > ../server.log 2>&1 &))
+          for i in $(seq 1 60); do curl -sf localhost:8765/healthz && break; sleep 0.5; done
+          cd web
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
