@@ -55,7 +55,7 @@ Neon Postgres:
 | Average tool calls | 4.4 |
 | Average latency per intent (all turns) | 14.5 s |
 | Tokens (input / output) | 408,447 / 9,616 |
-| Cost | Free tier, no charge. At published paid prices, an estimate of $0.07 to $0.14 for the run |
+| Cost | Free tier, no charge. Estimate of $0.07 to $0.14 for the run at paid prices of $0.15 to $0.33 per million input and $0.60 to $0.71 per million output tokens (third-party listings, not confirmed with Groq) |
 
 The two failures are explained in `evals/FAILURES.md`. The prompt was tuned on these intents, so expect lower on
 unseen requests. The 40 sample intents contain only 13 distinct requests.

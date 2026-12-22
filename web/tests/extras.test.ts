@@ -44,7 +44,7 @@ describe("hinglish", () => {
   it("understands yes and vague requests", () => {
     expect(isYes("Haan kar do!")).toBe(true);
     expect(isHinglish("kuch spicy mangao 300 ke andar")).toBe(true);
-    expect(isHinglish("do you have a spicy paneer dish")).toBe(false);
+    expect(isHinglish("Do you have veg biryani? What do you recommend?")).toBe(false);
     expect(isYes("haan par pyaaz mat dalna")).toBe(false);
     expect(askHint("kuch accha mangao", true)).toBeTruthy();
     expect(askHint("do kar do", true)).toBeTruthy();

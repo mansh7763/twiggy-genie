@@ -12,7 +12,7 @@ export function askHint(text: string, cartIsEmpty: boolean): string | null {
 }
 
 // Two or more common Hindi words in Latin letters.
-const HINDI_WORDS = /\b(kuch|mangao|mangwa|chahiye|karo|kar|do|nahi|andar|wala|mujhe|accha|khana|teekha|bhi|aur|hai)\b/gi;
+const HINDI_WORDS = /\b(kuch|mangao|mangwa|chahiye|karo|kar|nahi|andar|wala|mujhe|accha|khana|teekha|bhi|aur|hai)\b/gi;
 
 export function isHinglish(text: string): boolean {
   return (text.match(HINDI_WORDS)?.length ?? 0) >= 2;
