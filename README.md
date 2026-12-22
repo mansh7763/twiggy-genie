@@ -2,6 +2,18 @@
 
 Commerce API, MCP server and Genie web chat for ordering food.
 
+## Live
+
+*   Genie web app: https://twiggy-genie-xi-three.vercel.app
+*   MCP endpoint: https://twiggy-api-1hqw.onrender.com/mcp
+*   Test token:
+
+        curl -X POST https://twiggy-api-1hqw.onrender.com/api/eval/token -H "content-type: application/json" \
+          -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+
+To try it in MCP Inspector (`npx @modelcontextprotocol/inspector`), choose Streamable HTTP, enter the MCP
+endpoint and add the header `Authorization: Bearer <token>`. The free host can take up to a minute to wake.
+
 ## Run the backend locally
 
     cd backend
