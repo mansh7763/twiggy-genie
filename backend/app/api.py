@@ -118,7 +118,7 @@ async def eval_token(body: Profile, request: Request):
 @router.get("/api/me")
 async def me(user_id: int = Depends(current_user)):
     async def read(db, user):
-        return auth_service.profile_of(user)
+        return {**auth_service.profile_of(user), "usual": await order_service.usuals(db, user)}
 
     return await call(user_id, "me", read)
 

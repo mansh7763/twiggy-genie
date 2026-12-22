@@ -130,6 +130,22 @@ async def track(db: AsyncSession, user: User, order_id: str | None = None) -> di
     return _order_view(await _own_order(db, user, order_id))
 
 
+async def usuals(db: AsyncSession, user: User, limit: int = 5) -> list[dict]:
+    """Dishes this user orders most, from recent orders that were not cancelled."""
+    rows = await db.execute(
+        select(Order.items, Restaurant.name).join(Restaurant, Restaurant.id == Order.restaurant_id)
+        .where(Order.user_id == user.id, Order.cancelled_at.is_(None)).order_by(Order.placed_at.desc()).limit(20)
+    )
+    counts: dict[str, dict] = {}
+    for items, restaurant_name in rows:
+        for line in items:
+            entry = counts.setdefault(line["dish_id"], {
+                "dish_id": line["dish_id"], "name": line["name"], "restaurant": restaurant_name, "times": 0,
+            })
+            entry["times"] += 1
+    return sorted(counts.values(), key=lambda e: -e["times"])[:limit]
+
+
 async def cancel(db: AsyncSession, user: User, order_id: str | None = None) -> dict:
     order = await _own_order(db, user, order_id)
     status = _order_view(order)["status"]

@@ -1,8 +1,6 @@
-import { createGroq } from "@ai-sdk/groq";
-import { wrapLanguageModel } from "ai";
 import { finalMessage, runAgent } from "../../../lib/agent";
 import { tokenFrom } from "../../../lib/backend";
-import { retryGlitches } from "../../../lib/retry";
+import { genieModel } from "../../../lib/model";
 
 export const maxDuration = 60;
 
@@ -11,10 +9,7 @@ export async function POST(request: Request) {
   if (!token) return Response.json({ error: "Sign in first." }, { status: 401 });
   if (!process.env.GROQ_API_KEY) return Response.json({ error: "GROQ_API_KEY is not set." }, { status: 500 });
   const { messages } = await request.json();
-  const model = wrapLanguageModel({
-    model: createGroq()(process.env.GROQ_MODEL ?? "openai/gpt-oss-120b"),
-    middleware: retryGlitches,
-  });
+  const model = genieModel();
 
   let result;
   try {
@@ -30,7 +25,11 @@ export async function POST(request: Request) {
 
   // The eval runner asks for plain JSON instead of a stream.
   if (new URL(request.url).searchParams.get("format") !== "json") {
-    return result.toUIMessageStreamResponse({ onError: () => "Something went wrong. Please try again." });
+    return result.toUIMessageStreamResponse({
+      onError: (error: any) => (error?.lastError ?? error)?.statusCode === 429
+        ? "Genie has reached its free model limit. Please try again in a few minutes."
+        : "Something went wrong. Please try again.",
+    });
   }
   try {
     const message = await finalMessage(result);

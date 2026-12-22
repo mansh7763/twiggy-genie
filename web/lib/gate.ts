@@ -3,6 +3,7 @@ import type { UIMessage } from "ai";
 // The order gate: a model cannot place an order without the user's own "yes" after seeing a preview.
 const YES = new Set([
   "yes", "yes please", "y", "yep", "confirm", "confirm order", "place it", "go ahead", "haan", "haan ji",
+  "ha", "haan kar do", "kar do", "order kar do", "confirm karo", "confirm kar do",
 ]);
 
 export function isYes(text: string): boolean {

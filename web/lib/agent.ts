@@ -5,6 +5,7 @@ import {
   type LanguageModel, type ToolSet, type UIMessage,
 } from "ai";
 import { askHint } from "./ask-or-act";
+import { compact } from "./compact";
 import { api, BACKEND } from "./backend";
 import { gate, textOf } from "./gate";
 import { systemPrompt } from "./prompt";
@@ -25,6 +26,7 @@ export async function runAgent(model: LanguageModel, token: string, messages: UI
     tools[spec.name] = dynamicTool({
       description: spec.description,
       inputSchema: jsonSchema(spec.inputSchema as any),
+      toModelOutput: ({ output }) => ({ type: "json", value: compact(spec.name, output) }),
       execute: async (args: any) => {
         const blocked = gate(messages, spec.name, args, redoPreview);
         if (blocked) return { ok: false, data: null, error: { code: "NEEDS_USER_CONFIRMATION", message: blocked } };
@@ -42,11 +44,13 @@ export async function runAgent(model: LanguageModel, token: string, messages: UI
   return streamText({
     model,
     instructions: systemPrompt(me.body.data, hint),
-    messages: await convertToModelMessages(messages),
+    // Passing the tools shortens old results in the history too.
+    messages: await convertToModelMessages(messages, { tools }),
     tools,
     stopWhen: stepCountIs(10),
     temperature: 0.2,
-    providerOptions: { groq: { parallelToolCalls: false } },
+    maxRetries: 1,
+    providerOptions: { groq: { parallelToolCalls: false, reasoningEffort: "low" } },
     onError: ({ error }) => console.error("agent error", error),
     onEnd: () => void client.close(),
   });

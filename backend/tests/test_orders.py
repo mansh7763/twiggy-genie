@@ -144,3 +144,13 @@ def test_search_hides_unsafe_and_closed_sort_last(make_user, call):
             assert d["veg_type"] == "veg" and "peanut" not in d["allergens"]
     opens = [h["open"] for h in data["restaurants"]]
     assert opens == sorted(opens, reverse=True)
+
+
+def test_usual_dishes_come_from_orders_that_were_kept(run, make_user, call):
+    user, item = ready(run, make_user, call)
+    assert call(user, order_service.usuals)["data"] == []
+    call(user, order_service.place, call(user, order_service.preview)["data"]["confirmation_id"])
+    usual = call(user, order_service.usuals)["data"]
+    assert usual[0]["dish_id"] == item.id and usual[0]["times"] == 1
+    call(user, order_service.cancel)
+    assert call(user, order_service.usuals)["data"] == []

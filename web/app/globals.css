@@ -24,3 +24,8 @@ aside li, .total { display: flex; justify-content: space-between; gap: 8px; }
 .form form { display: flex; flex-direction: column; gap: 10px; }
 .form label { display: flex; flex-direction: column; gap: 4px; }
 .error { color: #c92a2a; }
+.tracking { border: 1px solid #eadfd6; border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
+.tracking ol { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 6px 0 0; font-size: 12px; }
+.tracking li { padding: 2px 8px; border-radius: 99px; background: #f1ebe5; color: #8a7d73; }
+.tracking li.done { background: #d9480f; color: #fff; }
+.speak { display: flex; gap: 6px; font-size: 13px; margin-top: 8px; }
