@@ -1,0 +1,16 @@
+.env
+*.db
+server.log
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.next/
+problem statement.txt
+.env.local
+next-env.d.ts
+*.tsbuildinfo
+*.log
+twiggy_genie_design/
