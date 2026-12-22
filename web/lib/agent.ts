@@ -4,7 +4,7 @@ import {
   convertToModelMessages, dynamicTool, jsonSchema, readUIMessageStream, stepCountIs, streamText,
   type LanguageModel, type ToolSet, type UIMessage,
 } from "ai";
-import { askHint } from "./ask-or-act";
+import { askHint, isHinglish } from "./ask-or-act";
 import { compact } from "./compact";
 import { api, BACKEND } from "./backend";
 import { gate, textOf } from "./gate";
@@ -40,7 +40,12 @@ export async function runAgent(model: LanguageModel, token: string, messages: UI
   }
 
   const last = messages[messages.length - 1];
-  const hint = last?.role === "user" ? askHint(textOf(last), !cart.body.data?.lines?.length) : null;
+  const said = messages.filter((m) => m.role === "user").map(textOf);
+  const hints = [
+    last?.role === "user" ? askHint(textOf(last), !cart.body.data?.lines?.length) : null,
+    said.some(isHinglish) ? "The user writes Hinglish. Reply in Hinglish, in Latin letters." : null,
+  ];
+  const hint = hints.filter(Boolean).join(" ") || null;
   return streamText({
     model,
     instructions: systemPrompt(me.body.data, hint),

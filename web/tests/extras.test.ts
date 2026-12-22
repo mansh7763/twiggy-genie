@@ -1,7 +1,7 @@
 import { streamText, wrapLanguageModel, APICallError } from "ai";
 import { MockLanguageModelV4, simulateReadableStream } from "ai/test";
 import { describe, expect, it } from "vitest";
-import { askHint } from "../lib/ask-or-act";
+import { askHint, isHinglish } from "../lib/ask-or-act";
 import { compact } from "../lib/compact";
 import { fallbackOnRateLimit } from "../lib/fallback";
 import { isYes } from "../lib/gate";
@@ -43,6 +43,8 @@ describe("short results for the model", () => {
 describe("hinglish", () => {
   it("understands yes and vague requests", () => {
     expect(isYes("Haan kar do!")).toBe(true);
+    expect(isHinglish("kuch spicy mangao 300 ke andar")).toBe(true);
+    expect(isHinglish("do you have a spicy paneer dish")).toBe(false);
     expect(isYes("haan par pyaaz mat dalna")).toBe(false);
     expect(askHint("kuch accha mangao", true)).toBeTruthy();
     expect(askHint("do kar do", true)).toBeTruthy();
