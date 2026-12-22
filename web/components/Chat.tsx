@@ -16,6 +16,10 @@ function Trace({ part }: { part: any }) {
   );
 }
 
+// Models like **bold**; render just that rather than pulling in a Markdown library.
+const withBold = (text: string) =>
+  text.split(/\*\*(.+?)\*\*/g).map((piece, i) => (i % 2 ? <b key={i}>{piece}</b> : piece));
+
 function CartPanel({ version }: { version: number }) {
   const [cart, setCart] = useState<any>(null);
   useEffect(() => {
@@ -45,7 +49,10 @@ export default function Chat() {
   // Refresh the cart each time a tool finishes.
   const version = messages.reduce(
     (n, m) => n + m.parts.filter((p: any) => p.state === "output-available").length, 0);
-  useEffect(() => end.current?.scrollIntoView(), [messages]);
+  // Braces matter: newer browsers return a value from scrollIntoView, which React would treat as a cleanup.
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "nearest" });
+  }, [messages]);
 
   const send = useCallback((text: string) => {
     if (!text.trim() || busy) return;
@@ -71,7 +78,7 @@ export default function Chat() {
           {messages.map((m) => (
             <div key={m.id} className={`message ${m.role}`}>
               {m.parts.map((part: any, i) =>
-                part.type === "text" ? <p key={i}>{part.text}</p>
+                part.type === "text" ? <p key={i}>{withBold(part.text)}</p>
                   : part.type === "dynamic-tool" ? <Trace key={i} part={part} /> : null)}
               {m.parts.map((part: any) =>
                 part.toolName === "place_order" && part.output?.ok
