@@ -22,3 +22,14 @@ says the dish is unavailable, so this intent now fails as written. Honest result
 
 **Intent 20, "a dessert under 150" (Mumbai).** The agent correctly said none matched. The runner's fixed
 clarification reply then allowed ₹300, and the ₹272 order was judged against ₹150. Left as a failure.
+
+## Saving tokens broke the preview
+
+The free Groq tier allows 8,000 tokens a minute, so replies were slow. Shorter tool results and low reasoning
+effort fixed the size, but on "something spicy under 300" the agent then added a dish and asked for "yes" without
+calling `preview_order`. The code gate meant nothing could be ordered, but the user was stuck. Cart results now
+tell the model that a preview is required.
+
+## Final run: 23/25
+
+The same two intents, 5 and 20, fail for the reasons above. No unsafe dish reached a cart.

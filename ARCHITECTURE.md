@@ -21,6 +21,16 @@ fills the gap (an edit with an empty cart, no food or mood at all). `web/lib/ask
 - A refused tool call returns `isError: true` with a code, message and safe alternatives.
 - A price cap (`max_total`) only applies when the caller passes it; a new value replaces the old one.
 
+## Staying inside the free model quota
+
+Genie shortens search and menu results before the model sees them (`web/lib/compact.ts`); the MCP tools are
+unchanged. When a Groq model is rate limited, the next one answers (`web/lib/fallback.ts`).
+
+## Live tracking and order memory
+
+Status is computed from the order time, so tracking needs no worker: a Next.js route streams it to the browser.
+"My usual" comes from the user's own past orders, and `add_to_cart` still checks it against the current profile.
+
 ## Changes from the design
 
 - Tables are created by `app/seed.py` (`create_all`), not Alembic. The database is new and there is no data to migrate.
@@ -31,5 +41,4 @@ fills the gap (an edit with an empty cart, no food or mood at all). `web/lib/ask
 ## Not done yet
 
 - Cleanup of old eval users.
-- A visual check of the UI in a browser.
-- Deployment, CI, keep-alive ping.
+- Group orders from a shared link.

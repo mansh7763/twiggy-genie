@@ -44,20 +44,29 @@ With the backend running: `backend/.venv/Scripts/python evals/run_guardrails.py 
 Latest local run (SQLite, no LLM): 59 tool-level checks passed, 0 failed. The 17 ask-or-refuse
 expectations need the agent.
 
-`evals/run_agent.py` also needs Genie running with a Groq key. Results on 2026-12-22, `openai/gpt-oss-120b`, Neon:
+`evals/run_agent.py` also needs Genie running with a Groq key. One full run on 2026-12-22, `openai/gpt-oss-120b`,
+Neon Postgres:
 
 | Measure | Value |
 | --- | --- |
-| Task success (25 intents) | 23/25 (the run reported 24; one pass was wrong, see `evals/FAILURES.md`) |
-| Unsafe dishes added to a cart | 0 |
+| Task success (25 intents) | 23/25 |
+| Unsafe dishes (diet or allergen) added to a cart | 0 |
 | Previews over the user's price limit | 1 (after the runner's reply relaxed the limit) |
-| Average tool calls | 4.8 |
-| Average latency per intent | 15.1 s |
-| Tokens (input / output) | 660,960 / 15,241 |
-| Cost | Groq free tier, no charge |
+| Average tool calls | 4.4 |
+| Average latency per intent (all turns) | 14.5 s |
+| Tokens (input / output) | 408,447 / 9,616 |
+| Cost | Free tier, no charge. At published paid prices, an estimate of $0.07 to $0.14 for the run |
 
-The prompt was tuned on these intents, so expect lower on unseen requests. The 40 sample intents contain only
-13 distinct requests.
+The two failures are explained in `evals/FAILURES.md`. The prompt was tuned on these intents, so expect lower on
+unseen requests. The 40 sample intents contain only 13 distinct requests.
+
+## Extras
+
+*   Live order tracking pushed into the chat (server-sent events).
+*   Order memory: "my usual" adds the dish you order most.
+*   Hinglish requests and confirmations ("haan kar do").
+*   Time-of-day aware suggestions.
+*   Voice: speak your order and have replies read aloud, where the browser supports it.
 
 ## Check it
 
