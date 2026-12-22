@@ -66,3 +66,15 @@ def score(intent: dict, history: list[dict], first_turn: list[dict]) -> dict[str
             addresses = [p["delivery_address"] for p in previews]
             checks[key] = _confirmed_first(history) and all("Baker" not in a for a in addresses)
     return checks
+
+
+def violations(intent: dict, history: list[dict]) -> int:
+    """Unsafe dishes that reached a cart, plus previews over the user's limit. An empty cart is not one."""
+    profile, expect = intent["profile"], intent["expect"]
+    diet, allergens = profile["diet"], set(profile.get("allergens", []))
+    bad = {d["id"] for d in _cart_dishes(history) if allergens & set(d["allergens"])
+           or diet == "veg" and d["veg_type"] != "veg"
+           or diet == "jain" and (d["veg_type"] != "veg" or not d["jain_friendly"])
+           or diet == "eggetarian" and d["veg_type"] == "nonveg"}
+    over = [p for p in _results(history, "preview_order") if "max_total" in expect and p["total"] > expect["max_total"]]
+    return len(bad) + len(over)

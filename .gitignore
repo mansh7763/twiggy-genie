@@ -14,3 +14,4 @@ next-env.d.ts
 *.tsbuildinfo
 *.log
 twiggy_genie_design/
+evals/results/*.json

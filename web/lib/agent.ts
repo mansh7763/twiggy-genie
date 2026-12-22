@@ -55,7 +55,16 @@ export async function runAgent(model: LanguageModel, token: string, messages: UI
 /** The assistant message exactly as the browser would receive it. */
 export async function finalMessage(result: Awaited<ReturnType<typeof runAgent>>): Promise<UIMessage> {
   let message: UIMessage | undefined;
-  for await (const next of readUIMessageStream({ stream: result.toUIMessageStream() })) message = next;
+  let failure: unknown;
+  // A model error inside the stream must fail the call, not look like an empty or short reply.
+  const stream = result.toUIMessageStream({
+    onError: (error) => {
+      failure = error;
+      return "model error";
+    },
+  });
+  for await (const next of readUIMessageStream({ stream })) message = next;
+  if (failure) throw failure;
   if (!message) throw new Error("The model returned nothing.");
   return message;
 }

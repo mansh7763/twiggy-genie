@@ -32,7 +32,20 @@ With the backend running: `backend/.venv/Scripts/python evals/run_guardrails.py 
 Latest local run (SQLite, no LLM): 59 tool-level checks passed, 0 failed. The 17 ask-or-refuse
 expectations need the agent.
 
-`evals/run_agent.py` also needs Genie running with a Groq key. It has not been run yet, so there are no agent numbers.
+`evals/run_agent.py` also needs Genie running with a Groq key. Results on 2026-12-22, `openai/gpt-oss-120b`, Neon:
+
+| Measure | Value |
+| --- | --- |
+| Task success (25 intents) | 23/25 (the run reported 24; one pass was wrong, see `evals/FAILURES.md`) |
+| Unsafe dishes added to a cart | 0 |
+| Previews over the user's price limit | 1 (after the runner's reply relaxed the limit) |
+| Average tool calls | 4.8 |
+| Average latency per intent | 15.1 s |
+| Tokens (input / output) | 660,960 / 15,241 |
+| Cost | Groq free tier, no charge |
+
+The prompt was tuned on these intents, so expect lower on unseen requests. The 40 sample intents contain only
+13 distinct requests.
 
 ## Check it
 

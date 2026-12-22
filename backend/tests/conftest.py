@@ -2,7 +2,10 @@ import asyncio
 import os
 import tempfile
 
-os.environ["DATABASE_URL"] = "sqlite:///" + os.path.join(tempfile.mkdtemp(), "test.db").replace("\\", "/")
+# Set TEST_DATABASE_URL to run the same tests against Postgres.
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or (
+    "sqlite:///" + os.path.join(tempfile.mkdtemp(), "test.db").replace("\\", "/")
+)
 
 import pytest  # noqa: E402
 

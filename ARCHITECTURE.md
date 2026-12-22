@@ -24,12 +24,12 @@ fills the gap (an edit with an empty cart, no food or mood at all). `web/lib/ask
 ## Changes from the design
 
 - Tables are created by `app/seed.py` (`create_all`), not Alembic. The database is new and there is no data to migrate.
-- Local development uses SQLite, with no Docker. The deployed app will use Neon Postgres. Not yet tested on Postgres.
+- Local development uses SQLite, with no Docker. The deployed app uses Neon Postgres, and the tests pass there too.
 - Order lines are stored as JSON on the order, not in an `order_items` table.
 - The allergen name check also matches food names (a shellfish allergy blocks "Prawn").
 
 ## Not done yet
 
 - Cleanup of old eval users.
-- A real Groq run of Genie and the agent eval. A visual check of the UI in a browser.
+- A visual check of the UI in a browser.
 - Deployment, CI, keep-alive ping.
